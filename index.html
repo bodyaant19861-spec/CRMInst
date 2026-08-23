@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Картотека лідів · Бартер Instagram</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --board:#332A20;
+    --board-2:#3c3226;
+    --card:#F3ECDA;
+    --card-edge:#e4dabf;
+    --ink:#2c261c;
+    --ink-soft:#6b6153;
+    --red-rule:#b5493f;
+    --blue-rule:#9fb3c8;
+    --accent:#c2703a;
+    --new:#7A8B69;
+    --contacted:#C98A3E;
+    --negotiating:#3E7CA6;
+    --agreed:#3E8E5A;
+    --done:#6B4FA0;
+    --declined:#B0473E;
+    --radius:2px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background-color:var(--board);
+    background-image:
+      radial-gradient(circle at 15% 20%, rgba(255,255,255,0.035) 0, transparent 45%),
+      radial-gradient(circle at 85% 75%, rgba(255,255,255,0.03) 0, transparent 45%),
+      radial-gradient(rgba(0,0,0,0.22) 1px, transparent 1px);
+    background-size: auto, auto, 5px 5px;
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    padding:36px 20px 80px;
+  }
+  .board{max-width:1180px;margin:0 auto;}
+
+  /* ---- Masthead ---- */
+  .masthead{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:16px;
+    margin-bottom:28px;
+    padding-bottom:18px;
+    border-bottom:1px dashed rgba(243,236,218,0.25);
+  }
+  .masthead .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:#c9bfa4;
+    margin:0 0 6px;
+  }
+  .masthead h1{
+    font-family:'Special Elite',monospace;
+    font-size:clamp(28px,4vw,42px);
+    color:var(--card);
+    margin:0;
+    letter-spacing:0.5px;
+  }
+  .masthead .sub{
+    color:#a89d84;
+    font-size:14px;
+    max-width:360px;
+    text-align:right;
+    line-height:1.5;
+  }
+  .storage-note{
+    display:none;
+    background:#4a3c2b;
+    border:1px dashed #7a6a4e;
+    color:#e6d9b8;
+    font-size:13px;
+    padding:10px 14px;
+    border-radius:var(--radius);
+    margin-bottom:22px;
+  }
+
+  /* ---- Intake form (typed card) ---- */
+  .intake{
+    background:var(--card);
+    border-radius:var(--radius);
+    padding:22px 24px 20px;
+    box-shadow:0 14px 30px rgba(0,0,0,0.35), 0 2px 0 var(--card-edge) inset;
+    margin-bottom:28px;
+    position:relative;
+  }
+  .intake::before{
+    content:"";
+    position:absolute;
+    left:24px;right:24px;top:52px;
+    height:1px;
+    background:var(--red-rule);
+    opacity:0.55;
+  }
+  .intake h2{
+    font-family:'Special Elite',monospace;
+    font-size:16px;
+    margin:0 0 24px;
+    color:var(--accent);
+    letter-spacing:0.5px;
+  }
+  .intake-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:14px 18px;
+  }
+  .field{display:flex;flex-direction:column;gap:6px;}
+  .field.full{grid-column:1/-1;}
+  .field label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    color:var(--ink-soft);
+  }
+  .field input, .field select, .field textarea{
+    font-family:'Inter',sans-serif;
+    font-size:14.5px;
+    padding:8px 10px;
+    border:1px solid #cfc4a4;
+    border-radius:var(--radius);
+    background:#fffdf6;
+    color:var(--ink);
+  }
+  .field input:focus, .field select:focus, .field textarea:focus{
+    outline:2px solid var(--accent);
+    outline-offset:1px;
+  }
+  .field textarea{resize:vertical;min-height:44px;font-family:'Inter',sans-serif;}
+  .intake-actions{
+    display:flex;
+    gap:10px;
+    margin-top:18px;
+    align-items:center;
+  }
+  button{
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px;
+    letter-spacing:0.5px;
+    cursor:pointer;
+    border:none;
+    border-radius:var(--radius);
+    padding:10px 18px;
+    transition:transform .12s ease, filter .12s ease;
+  }
+  button:active{transform:translateY(1px);}
+  .btn-primary{background:var(--accent);color:#fff8ee;font-weight:600;}
+  .btn-primary:hover{filter:brightness(1.08);}
+  .btn-ghost{background:transparent;color:var(--ink-soft);border:1px solid #cfc4a4;display:none;}
+  .btn-ghost:hover{background:#eee4c9;}
+  .form-hint{font-size:12px;color:var(--ink-soft);margin-left:auto;}
+
+  .promo-field-row{display:flex;gap:8px;align-items:stretch;}
+  .promo-field-row input{flex:1;font-family:'JetBrains Mono',monospace;letter-spacing:1px;text-transform:uppercase;}
+  .btn-mini{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    padding:0 12px;
+    border:1px solid #cfc4a4;
+    background:#eee4c9;
+    color:var(--ink);
+    border-radius:var(--radius);
+    white-space:nowrap;
+  }
+  .btn-mini:hover{filter:brightness(0.97);}
+
+  .promo-chip-row{display:flex;align-items:center;gap:8px;margin:6px 0 12px;flex-wrap:wrap;}
+  .promo-chip{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12.5px;
+    font-weight:600;
+    letter-spacing:1px;
+    background:#fff8e6;
+    border:1px dashed var(--accent);
+    color:var(--accent);
+    padding:4px 10px;
+    border-radius:14px;
+  }
+  .copy-btn{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    background:transparent;
+    border:1px solid #cfc4a4;
+    color:var(--ink-soft);
+    padding:3px 9px;
+    border-radius:12px;
+  }
+  .copy-btn:hover{background:#eee4c9;}
+  .copy-btn.copied{background:var(--agreed);color:#fff;border-color:var(--agreed);}
+
+  .orders-box{
+    background:rgba(62,142,90,0.1);
+    border:1px dashed var(--agreed);
+    border-radius:var(--radius);
+    padding:8px 10px;
+    margin-bottom:12px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+  }
+  .orders-box label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    color:#2f5a3f;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+  }
+  .orders-box input{
+    width:64px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px;
+    padding:4px 6px;
+    border:1px solid #a9c9b3;
+    border-radius:var(--radius);
+    background:#fffdf6;
+    text-align:right;
+  }
+
+  /* ---- Stats strip ---- */
+  .stats-strip{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom:22px;
+  }
+  .stat-chip{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    color:#e9e0c8;
+    background:rgba(255,255,255,0.06);
+    border:1px solid rgba(255,255,255,0.12);
+    padding:7px 12px;
+    border-radius:20px;
+    display:flex;
+    align-items:center;
+    gap:7px;
+  }
+  .stat-chip .dot{width:8px;height:8px;border-radius:50%;}
+
+  /* ---- Filters ---- */
+  .filters{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    align-items:center;
+    margin-bottom:26px;
+  }
+  .tab{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    padding:7px 13px;
+    border-radius:20px;
+    border:1px solid rgba(243,236,218,0.3);
+    background:transparent;
+    color:#cfc4a4;
+  }
+  .tab.active{background:var(--card);color:var(--ink);border-color:var(--card);font-weight:600;}
+  .search-wrap{margin-left:auto;}
+  .search-wrap input{
+    font-family:'Inter',sans-serif;
+    font-size:13.5px;
+    padding:8px 12px;
+    border-radius:20px;
+    border:1px solid rgba(243,236,218,0.3);
+    background:rgba(255,255,255,0.06);
+    color:var(--card);
+    min-width:200px;
+  }
+  .search-wrap input::placeholder{color:#a89d84;}
+
+  /* ---- Cards grid ---- */
+  .cards-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(268px,1fr));
+    gap:34px 26px;
+  }
+  .lead-card{
+    position:relative;
+    background:var(--card);
+    border-radius:var(--radius);
+    padding:22px 18px 16px;
+    box-shadow:0 10px 22px rgba(0,0,0,0.3);
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .lead-card:hover{transform:translateY(-4px) rotate(0deg) !important;box-shadow:0 16px 30px rgba(0,0,0,0.4);}
+  .lead-card::before{
+    content:"";
+    position:absolute;
+    left:18px;right:18px;top:40px;
+    height:1px;
+    background:var(--red-rule);
+    opacity:0.5;
+  }
+  .pin{
+    position:absolute;
+    top:-9px;left:50%;
+    transform:translateX(-50%);
+    width:16px;height:16px;
+    border-radius:50%;
+    box-shadow:0 3px 5px rgba(0,0,0,0.4);
+    border:2px solid rgba(255,255,255,0.5);
+  }
+  .card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+  .status-chip{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    padding:3px 9px;
+    border-radius:12px;
+    color:#fff;
+  }
+  .card-date{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--ink-soft);}
+  .handle-row{display:flex;align-items:baseline;gap:8px;margin-bottom:4px;flex-wrap:wrap;}
+  .handle{
+    font-family:'Special Elite',monospace;
+    font-size:19px;
+    color:var(--ink);
+    text-decoration:none;
+    border-bottom:1px solid transparent;
+  }
+  .handle:hover{border-bottom-color:var(--accent);color:var(--accent);}
+  .niche{font-size:12px;color:var(--ink-soft);}
+  .audience{
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px;
+    color:var(--ink-soft);
+    margin:6px 0 12px;
+  }
+  .audience b{color:var(--ink);}
+  .notes{
+    font-size:13px;
+    line-height:22px;
+    color:#4a4335;
+    background-image:repeating-linear-gradient(transparent, transparent 21px, var(--blue-rule) 22px);
+    min-height:22px;
+    margin-bottom:14px;
+    white-space:pre-wrap;
+    word-break:break-word;
+  }
+  .notes:empty{display:none;}
+  .card-actions{
+    display:flex;
+    gap:8px;
+    align-items:center;
+    flex-wrap:wrap;
+    border-top:1px dashed #d8ccac;
+    padding-top:12px;
+  }
+  .card-actions select{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    padding:5px 6px;
+    border-radius:var(--radius);
+    border:1px solid #cfc4a4;
+    background:#fffdf6;
+    color:var(--ink);
+  }
+  .icon-btn{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    background:transparent;
+    border:1px solid #cfc4a4;
+    color:var(--ink-soft);
+    padding:5px 10px;
+  }
+  .icon-btn:hover{background:#eee4c9;}
+  .icon-btn.danger:hover{background:#f2d9d5;color:var(--red-rule);border-color:var(--red-rule);}
+  .icon-btn.danger-armed{background:var(--red-rule);color:#fff;border-color:var(--red-rule);font-weight:600;}
+
+  .empty-state{
+    text-align:center;
+    color:#a89d84;
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px;
+    padding:60px 20px;
+    border:1px dashed rgba(243,236,218,0.25);
+    border-radius:var(--radius);
+    display:none;
+  }
+
+  @media (max-width:560px){
+    .masthead{flex-direction:column;align-items:flex-start;}
+    .masthead .sub{text-align:left;}
+    .search-wrap{margin-left:0;width:100%;}
+    .search-wrap input{width:100%;}
+  }
+</style>
+</head>
+<body>
+<div class="board">
+
+  <header class="masthead">
+    <div>
+      <p class="eyebrow">Бартер · Instagram · Ліди</p>
+      <h1>Картотека лідів</h1>
+    </div>
+    <p class="sub">Кожна картка — один блогер чи акаунт для бартерної співпраці. Пишете, домовляєтесь, відмічаєте статус.</p>
+  </header>
+
+  <div class="storage-note" id="storageNote">
+    ⚠ У цьому попередньому перегляді дані не зберігаються між сесіями. Завантажте файл index.html і відкривайте його прямо в браузері — тоді картки зберігатимуться автоматично.
+  </div>
+
+  <section class="intake">
+    <h2 id="formTitle">+ Нова картка ліда</h2>
+    <div class="intake-grid">
+      <div class="field">
+        <label for="fUsername">Instagram (нік)</label>
+        <input id="fUsername" type="text" placeholder="назва_акаунту">
+      </div>
+      <div class="field">
+        <label for="fLink">Пряме посилання</label>
+        <input id="fLink" type="text" placeholder="https://instagram.com/...">
+      </div>
+      <div class="field">
+        <label for="fAudience">Аудиторія (підписники)</label>
+        <input id="fAudience" type="number" min="0" placeholder="15000">
+      </div>
+      <div class="field">
+        <label for="fNiche">Ніша / тематика</label>
+        <input id="fNiche" type="text" placeholder="краса, їжа, подорожі...">
+      </div>
+      <div class="field">
+        <label for="fPercent">Знижка за промокодом, %</label>
+        <input id="fPercent" type="number" min="0" max="100" placeholder="10">
+      </div>
+      <div class="field">
+        <label for="fPromo">Промокод</label>
+        <div class="promo-field-row">
+          <input id="fPromo" type="text" placeholder="згенерується сам">
+          <button type="button" class="btn-mini" id="regenPromoBtn">↻</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="fStatus">Статус</label>
+        <select id="fStatus"></select>
+      </div>
+      <div class="field full">
+        <label for="fNotes">Нотатки</label>
+        <textarea id="fNotes" placeholder="Умови бартеру, домовленості, дедлайни..."></textarea>
+      </div>
+    </div>
+    <div class="intake-actions">
+      <button class="btn-primary" id="submitBtn">Приколоти картку</button>
+      <button class="btn-ghost" id="cancelBtn">Скасувати</button>
+      <span class="form-hint">Ctrl/Cmd + Enter — швидке збереження</span>
+    </div>
+  </section>
+
+  <section class="stats-strip" id="statsStrip"></section>
+
+  <section class="filters">
+    <div id="tabs" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+    <div class="search-wrap">
+      <input id="searchInput" type="text" placeholder="Пошук за ніком, нішею, нотатками...">
+    </div>
+  </section>
+
+  <section class="cards-grid" id="cardsGrid"></section>
+  <p class="empty-state" id="emptyState">Тут поки порожньо. Додайте першого ліда формою вище.</p>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STATUSES = [
+    {id:'new', label:'Новий', color:'#7A8B69'},
+    {id:'contacted', label:'Написали', color:'#C98A3E'},
+    {id:'negotiating', label:'Переговори', color:'#3E7CA6'},
+    {id:'agreed', label:'Домовились', color:'#3E8E5A'},
+    {id:'done', label:'Виконано', color:'#6B4FA0'},
+    {id:'declined', label:'Відмова', color:'#B0473E'}
+  ];
+  var STATUS_MAP = {};
+  STATUSES.forEach(function(s){ STATUS_MAP[s.id] = s; });
+
+  var STORAGE_KEY = 'crm_leads_v1';
+  var storageAvailable = true;
+  try{
+    var t = '__t__';
+    window.localStorage.setItem(t,'1');
+    window.localStorage.removeItem(t);
+  }catch(e){
+    storageAvailable = false;
+    document.getElementById('storageNote').style.display = 'block';
+  }
+
+  var leads = [];
+  function loadLeads(){
+    if(!storageAvailable) return [];
+    try{
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    }catch(e){ return []; }
+  }
+  function saveLeads(){
+    if(!storageAvailable) return;
+    try{ window.localStorage.setItem(STORAGE_KEY, JSON.stringify(leads)); }catch(e){}
+  }
+  leads = loadLeads();
+
+  var activeFilter = 'all';
+  var searchTerm = '';
+  var editingId = null;
+
+  function escapeHtml(str){
+    return String(str == null ? '' : str)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+
+  function normalizeLink(link){
+    link = (link || '').trim();
+    if(!link) return '';
+    if(!/^https?:\/\//i.test(link)){
+      link = 'https://' + link.replace(/^\/+/, '');
+    }
+    return link;
+  }
+
+  function hashRotation(id){
+    var h = 0;
+    for(var i=0;i<id.length;i++){ h = (h*31 + id.charCodeAt(i)) % 1000; }
+    return ((h % 60) - 30) / 10; // -3deg .. 3deg
+  }
+
+  function uid(){
+    return 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+  }
+
+  function generatePromo(username, percent){
+    var base = (username || '').toUpperCase().replace(/[^A-Z0-9А-ЯЁЇІЄҐ]/g, '');
+    if(!base) return '';
+    var pct = percent ? String(Math.round(Number(percent))) : '';
+    return base + pct;
+  }
+
+  function formatDate(iso){
+    var d = new Date(iso);
+    var dd = String(d.getDate()).padStart(2,'0');
+    var mm = String(d.getMonth()+1).padStart(2,'0');
+    return dd + '.' + mm + '.' + d.getFullYear();
+  }
+
+  // ---- Populate status select in form ----
+  var fStatus = document.getElementById('fStatus');
+  STATUSES.forEach(function(s){
+    var opt = document.createElement('option');
+    opt.value = s.id; opt.textContent = s.label;
+    fStatus.appendChild(opt);
+  });
+
+  // ---- Populate filter tabs ----
+  var tabsEl = document.getElementById('tabs');
+  function renderTabs(){
+    var counts = {all: leads.length};
+    STATUSES.forEach(function(s){ counts[s.id] = 0; });
+    leads.forEach(function(l){ if(counts[l.status] !== undefined) counts[l.status]++; });
+
+    var html = '<button type="button" class="tab ' + (activeFilter==='all'?'active':'') + '" data-filter="all">Усі · ' + counts.all + '</button>';
+    STATUSES.forEach(function(s){
+      html += '<button type="button" class="tab ' + (activeFilter===s.id?'active':'') + '" data-filter="' + s.id + '">' + escapeHtml(s.label) + ' · ' + counts[s.id] + '</button>';
+    });
+    tabsEl.innerHTML = html;
+    Array.prototype.forEach.call(tabsEl.querySelectorAll('.tab'), function(btn){
+      btn.addEventListener('click', function(){
+        activeFilter = btn.getAttribute('data-filter');
+        render();
+      });
+    });
+  }
+
+  // ---- Stats strip ----
+  var statsStrip = document.getElementById('statsStrip');
+  function renderStats(){
+    var totalAudience = leads.reduce(function(sum,l){ return sum + (Number(l.audience)||0); }, 0);
+    var totalOrders = leads.reduce(function(sum,l){ return sum + (Number(l.orders)||0); }, 0);
+    var html = '<span class="stat-chip"><span class="dot" style="background:#F3ECDA"></span>Всього карток: ' + leads.length + '</span>';
+    html += '<span class="stat-chip"><span class="dot" style="background:#c2703a"></span>Сумарна аудиторія: ' + totalAudience.toLocaleString('uk-UA') + '</span>';
+    html += '<span class="stat-chip"><span class="dot" style="background:#3E8E5A"></span>Замовлень за промокодами: ' + totalOrders.toLocaleString('uk-UA') + '</span>';
+    statsStrip.innerHTML = html;
+  }
+
+  // ---- Cards grid ----
+  var cardsGrid = document.getElementById('cardsGrid');
+  var emptyState = document.getElementById('emptyState');
+
+  function render(){
+    renderTabs();
+    renderStats();
+
+    var filtered = leads.filter(function(l){
+      var matchesStatus = activeFilter === 'all' || l.status === activeFilter;
+      var q = searchTerm.trim().toLowerCase();
+      var matchesSearch = !q ||
+        (l.username||'').toLowerCase().indexOf(q) !== -1 ||
+        (l.niche||'').toLowerCase().indexOf(q) !== -1 ||
+        (l.notes||'').toLowerCase().indexOf(q) !== -1;
+      return matchesStatus && matchesSearch;
+    }).sort(function(a,b){ return b.createdAt - a.createdAt; });
+
+    if(filtered.length === 0){
+      cardsGrid.innerHTML = '';
+      emptyState.style.display = 'block';
+      emptyState.textContent = leads.length === 0
+        ? 'Тут поки порожньо. Додайте першого ліда формою вище.'
+        : 'Нічого не знайдено за цим фільтром чи пошуком.';
+      return;
+    }
+    emptyState.style.display = 'none';
+
+    var statusOptions = STATUSES.map(function(s){ return '<option value="' + s.id + '">' + escapeHtml(s.label) + '</option>'; }).join('');
+
+    cardsGrid.innerHTML = filtered.map(function(l){
+      var st = STATUS_MAP[l.status] || STATUSES[0];
+      var rot = hashRotation(l.id);
+      var link = normalizeLink(l.link);
+      var handleInner = '@' + escapeHtml(l.username || 'без_ніку');
+      var handleHtml = link
+        ? '<a class="handle" href="' + escapeHtml(link) + '" target="_blank" rel="noopener noreferrer" title="Відкрити профіль">' + handleInner + ' ↗</a>'
+        : '<span class="handle">' + handleInner + '</span>';
+      var audienceHtml = l.audience
+        ? '<div class="audience">Аудиторія: <b>' + Number(l.audience).toLocaleString('uk-UA') + '</b></div>'
+        : '';
+      var nicheHtml = l.niche ? '<div class="niche">' + escapeHtml(l.niche) + '</div>' : '';
+
+      var promoHtml = l.promo
+        ? '<div class="promo-chip-row">' +
+            '<span class="promo-chip">' + escapeHtml(l.promo) + (l.percent ? ' · -' + escapeHtml(String(l.percent)) + '%' : '') + '</span>' +
+            '<button type="button" class="copy-btn copy-promo-btn" data-id="' + l.id + '">Копіювати</button>' +
+          '</div>'
+        : '';
+
+      var showOrders = (l.status === 'agreed' || l.status === 'done');
+      var ordersHtml = showOrders
+        ? '<div class="orders-box">' +
+            '<label for="orders-' + l.id + '">К-сть замовлень</label>' +
+            '<input type="number" min="0" id="orders-' + l.id + '" class="orders-input" data-id="' + l.id + '" value="' + (l.orders != null ? Number(l.orders) : 0) + '">' +
+          '</div>'
+        : '';
+
+      return (
+        '<div class="lead-card" style="transform:rotate(' + rot + 'deg)" data-id="' + l.id + '">' +
+          '<span class="pin" style="background:' + st.color + '"></span>' +
+          '<div class="card-top">' +
+            '<span class="status-chip" style="background:' + st.color + '">' + escapeHtml(st.label) + '</span>' +
+            '<span class="card-date">від ' + formatDate(l.createdAt) + '</span>' +
+          '</div>' +
+          '<div class="handle-row">' + handleHtml + '</div>' +
+          nicheHtml +
+          audienceHtml +
+          promoHtml +
+          ordersHtml +
+          '<div class="notes">' + escapeHtml(l.notes || '') + '</div>' +
+          '<div class="card-actions">' +
+            '<select class="status-select" data-id="' + l.id + '">' + statusOptions + '</select>' +
+            '<button type="button" class="icon-btn edit-btn" data-id="' + l.id + '">Редагувати</button>' +
+            '<button type="button" class="icon-btn danger del-btn" data-id="' + l.id + '">Видалити</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+
+    // set current status in selects
+    Array.prototype.forEach.call(cardsGrid.querySelectorAll('.status-select'), function(sel){
+      var lead = leads.find(function(l){ return l.id === sel.getAttribute('data-id'); });
+      if(lead) sel.value = lead.status;
+      sel.addEventListener('change', function(){
+        var lead = leads.find(function(l){ return l.id === sel.getAttribute('data-id'); });
+        if(lead){ lead.status = sel.value; saveLeads(); render(); }
+      });
+    });
+    Array.prototype.forEach.call(cardsGrid.querySelectorAll('.orders-input'), function(inp){
+      inp.addEventListener('change', function(){
+        var lead = leads.find(function(l){ return l.id === inp.getAttribute('data-id'); });
+        if(lead){
+          lead.orders = inp.value ? Math.max(0, Number(inp.value)) : 0;
+          saveLeads();
+          renderStats();
+        }
+      });
+    });
+    Array.prototype.forEach.call(cardsGrid.querySelectorAll('.copy-promo-btn'), function(btn){
+      btn.addEventListener('click', function(){
+        var lead = leads.find(function(l){ return l.id === btn.getAttribute('data-id'); });
+        if(!lead || !lead.promo) return;
+        var done = function(){
+          var old = btn.textContent;
+          btn.textContent = 'Скопійовано ✓';
+          btn.classList.add('copied');
+          setTimeout(function(){ btn.textContent = old; btn.classList.remove('copied'); }, 1400);
+        };
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(lead.promo).then(done).catch(done);
+        } else {
+          done();
+        }
+      });
+    });
+    Array.prototype.forEach.call(cardsGrid.querySelectorAll('.edit-btn'), function(btn){
+      btn.addEventListener('click', function(){ startEdit(btn.getAttribute('data-id')); });
+    });
+    Array.prototype.forEach.call(cardsGrid.querySelectorAll('.del-btn'), function(btn){
+      btn.addEventListener('click', function(){
+        var id = btn.getAttribute('data-id');
+        if(btn.getAttribute('data-confirm') !== 'yes'){
+          btn.setAttribute('data-confirm','yes');
+          btn.textContent = 'Точно видалити?';
+          btn.classList.add('danger-armed');
+          if(btn._revertTimer) clearTimeout(btn._revertTimer);
+          btn._revertTimer = setTimeout(function(){
+            btn.setAttribute('data-confirm','no');
+            btn.textContent = 'Видалити';
+            btn.classList.remove('danger-armed');
+          }, 2500);
+          return;
+        }
+        if(btn._revertTimer) clearTimeout(btn._revertTimer);
+        leads = leads.filter(function(l){ return l.id !== id; });
+        saveLeads();
+        if(editingId === id) resetForm();
+        render();
+      });
+    });
+  }
+
+  // ---- Form handling ----
+  var fUsername = document.getElementById('fUsername');
+  var fLink = document.getElementById('fLink');
+  var fAudience = document.getElementById('fAudience');
+  var fNiche = document.getElementById('fNiche');
+  var fPercent = document.getElementById('fPercent');
+  var fPromo = document.getElementById('fPromo');
+  var regenPromoBtn = document.getElementById('regenPromoBtn');
+  var fNotes = document.getElementById('fNotes');
+  var submitBtn = document.getElementById('submitBtn');
+  var cancelBtn = document.getElementById('cancelBtn');
+  var formTitle = document.getElementById('formTitle');
+
+  var promoDirty = false;
+  function autoFillPromo(){
+    if(promoDirty) return;
+    fPromo.value = generatePromo(fUsername.value.replace(/^@/,''), fPercent.value);
+  }
+  fUsername.addEventListener('input', autoFillPromo);
+  fPercent.addEventListener('input', autoFillPromo);
+  fPromo.addEventListener('input', function(){ promoDirty = true; });
+  regenPromoBtn.addEventListener('click', function(){
+    promoDirty = false;
+    autoFillPromo();
+  });
+
+  function resetForm(){
+    editingId = null;
+    fUsername.value = '';
+    fLink.value = '';
+    fAudience.value = '';
+    fNiche.value = '';
+    fPercent.value = '';
+    fPromo.value = '';
+    fNotes.value = '';
+    fStatus.value = 'new';
+    promoDirty = false;
+    submitBtn.textContent = 'Приколоти картку';
+    formTitle.textContent = '+ Нова картка ліда';
+    cancelBtn.style.display = 'none';
+  }
+
+  function startEdit(id){
+    var lead = leads.find(function(l){ return l.id === id; });
+    if(!lead) return;
+    editingId = id;
+    fUsername.value = lead.username || '';
+    fLink.value = lead.link || '';
+    fAudience.value = lead.audience || '';
+    fNiche.value = lead.niche || '';
+    fPercent.value = lead.percent || '';
+    fPromo.value = lead.promo || '';
+    promoDirty = !!lead.promo;
+    fNotes.value = lead.notes || '';
+    fStatus.value = lead.status || 'new';
+    submitBtn.textContent = 'Зберегти зміни';
+    formTitle.textContent = '✎ Редагування картки @' + lead.username;
+    cancelBtn.style.display = 'inline-block';
+    document.querySelector('.intake').scrollIntoView({behavior:'smooth', block:'start'});
+    fUsername.focus();
+  }
+
+  function handleSubmit(){
+    var username = fUsername.value.trim().replace(/^@/, '');
+    if(!username){
+      fUsername.focus();
+      fUsername.style.outline = '2px solid var(--declined, #B0473E)';
+      setTimeout(function(){ fUsername.style.outline = ''; }, 1200);
+      return;
+    }
+    var promo = fPromo.value.trim().toUpperCase() || generatePromo(username, fPercent.value);
+    var data = {
+      username: username,
+      link: normalizeLink(fLink.value),
+      audience: fAudience.value ? Number(fAudience.value) : null,
+      niche: fNiche.value.trim(),
+      percent: fPercent.value ? Number(fPercent.value) : null,
+      promo: promo,
+      status: fStatus.value,
+      notes: fNotes.value.trim()
+    };
+
+    if(editingId){
+      var lead = leads.find(function(l){ return l.id === editingId; });
+      if(lead) Object.assign(lead, data);
+    } else {
+      data.id = uid();
+      data.createdAt = Date.now();
+      data.orders = 0;
+      leads.push(data);
+    }
+    saveLeads();
+    resetForm();
+    render();
+  }
+
+  submitBtn.addEventListener('click', handleSubmit);
+  cancelBtn.addEventListener('click', resetForm);
+  document.getElementById('searchInput').addEventListener('input', function(e){
+    searchTerm = e.target.value;
+    render();
+  });
+  document.querySelector('.intake').addEventListener('keydown', function(e){
+    if((e.ctrlKey || e.metaKey) && e.key === 'Enter'){ handleSubmit(); }
+  });
+
+  resetForm();
+  render();
+})();
+</script>
+</body>
+</html>
